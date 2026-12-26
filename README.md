@@ -4,6 +4,7 @@ Permainan Bingo untuk kelas. Pelajar memilih kad, kad diflip dalam 3D dan menunj
 
 - `index.html`: permainan (papan 3×3, 4×4 atau 5×5, 1 hingga 6 kumpulan)
 - `guru.html`: panel guru (semak jawapan pelajar, topik dan soalan, muat naik fail)
+- `js/bahasa.js`: teks permainan dalam Bahasa Melayu, Arab dan Inggeris
 - `js/config.js`: URL database
 - `js/soalan-asas.js`: topik contoh, 24 kad akas
 

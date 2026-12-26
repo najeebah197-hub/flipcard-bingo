@@ -41,6 +41,10 @@ h1,h2,h3,p,ol,ul{margin:0}ol,ul{padding:0;list-style:none}h1,h2,h3{line-height:1
 .kaki{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}.kaki .emas{font-size:1.2rem;padding-inline:28px}
 .sambung{border-color:var(--biru)}
 
+.bahasa{justify-self:end;align-self:center}.bahasa button{min-width:46px;min-height:38px;flex:none;font-size:1rem}
+html[dir=rtl] .main-body{font-family:Tajawal,Baloo,system-ui,sans-serif}html[dir=rtl] .atas p,html[dir=rtl] .skor span{text-align:right}html[dir=rtl] .semakan summary span{float:left}
+html[dir=rtl] .mula-tajuk h1{line-height:1.25}html[dir=rtl] .cara{line-height:1.6}
+
 /* Papan */
 .main{height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 310px;gap:0 14px;padding:0 14px 14px}
 .atas{grid-column:1/3;display:flex;align-items:center;gap:18px;padding:8px 2px;color:#fff}
@@ -116,7 +120,7 @@ h1,h2,h3,p,ol,ul{margin:0}ol,ul{padding:0;list-style:none}h1,h2,h3{line-height:1
   .mula{grid-template-columns:minmax(0,1fr);align-content:center}.kipas{height:140px;margin-bottom:14px}.kipas i{width:84px}
   .main{height:auto;min-height:100dvh;grid-template:auto auto auto/minmax(0,1fr);padding:0 10px 14px}.atas{grid-column:1}.pentas{height:min(96vw,74dvh)}.sisi{overflow:visible;margin-top:12px}.k-atas{padding:18px 18px 0}
 }
-@media(max-width:520px){.dua{grid-template-columns:1fr}.atas{flex-wrap:wrap;gap:0 12px}.atas p{order:3;flex-basis:100%}.atas h1{flex:1}.sel.tutup{box-shadow:inset 0 0 0 2px #ffe27a,0 3px 0 #0006}.bingo{padding:12px 44px 14px}}
+@media(max-width:520px){.dua{grid-template-columns:1fr}.atas{flex-wrap:wrap;gap:0 12px}.atas p{order:3;flex-basis:100%}.atas .bahasa button{min-width:36px}.atas h1{flex:1}.sel.tutup{box-shadow:inset 0 0 0 2px #ffe27a,0 3px 0 #0006}.bingo{padding:12px 44px 14px}}
 @media(max-height:760px) and (min-width:901px){.jam{font-size:2.4rem}.sisi{gap:8px}.panel{padding:10px 14px}.kawalan{gap:6px}.kawalan .btn{min-height:42px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 

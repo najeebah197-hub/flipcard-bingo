@@ -1,48 +1,48 @@
 /* Flipcard Bingo: persediaan, papan, flip 3D, semakan jawapan, pemasa */
 (() => {
-  const { h, teks, arah, uid, baca, simpan, api } = TT, $ = id => document.getElementById(id), app = $('app');
+  const { h, teks, arah, uid, baca, simpan, api } = TT, { t, angka } = Bahasa, $ = id => document.getElementById(id), app = $('app');
   const WARNA = ['#e74c3c', '#3498db', '#27ae60', '#9b59b6', '#e67e22', '#16a085', '#d9860b', '#e91e63', '#0097b2', '#689f38', '#f4511e', '#673ab7'];
   const PASUKAN = ['#ff5a4f', '#2f9bff', '#2ecc71', '#ffb300', '#c56bff', '#ff6fb5'];
   const HAIWAN = { 3: ['🐱', '🐥', '🐘'], 4: ['🦁', '🐘', '🐒', '🐦', '🐯'], 5: ['🦁', '🐘', '🐒', '🐦', '🐯'] };
   const LISAN = { id: 'lisan', tajuk: 'Soalan lisan (cikgu bertanya sendiri)', soalan: [] };
-  const PUJIAN = ['ممتاز! Hebat!', 'رائع! Bagus!', 'أحسنت! Syabas!', 'مبارك! Tahniah!'];
+  const tajukTopik = s => s.id === 'lisan' ? t('lisanTopik') : s.tajuk;
   const kurangGerak = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tunggu = ms => new Promise(r => setTimeout(r, ms));
   const acak = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; };
   const guna = (id, k = '') => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), u = document.createElementNS(s.namespaceURI, 'use'); u.setAttribute('href', '#' + id); s.append(u); s.setAttribute('class', k); s.setAttribute('aria-hidden', 'true'); s.setAttribute('viewBox', id === 'peti' ? '0 0 120 100' : '0 0 100 100'); return s; };
   let sets = [SET_ASAS], G = null, kad = null, sibuk = false;
   const set = () => (G.set);
-  const digit = n => set().rtl ? String(n).replace(/\d/g, d => String.fromCharCode(0x660 + +d)) : String(n);
+  const digit = n => set().rtl || Bahasa.arab ? String(n).replace(/\d/g, d => String.fromCharCode(0x660 + +d)) : String(n);
   Bunyi.hidup = baca('fb-bunyi', true);
 
   // ---------- Persediaan ----------
   const P = { setId: '', n: 5, mod: 'pilih', kelas: '', bil: 2, nama: [], ...baca('fb-pilihan', {}) };
   function persediaan() {
-    G = null; kad?.tirai.remove(); kad = null; sibuk = false; Pemasa.henti();
+    G = null; kad?.tirai.remove(); kad = null; sibuk = false; Pemasa.reset(); $('toast').replaceChildren(); $('konfeti').replaceChildren();
     const semua = [...sets, LISAN]; if (!semua.some(s => s.id === P.setId)) P.setId = semua[0].id;
-    const pilihTopik = h('select', { onchange: e => { P.setId = e.target.value; segar(); } }, semua.map(s => h('option', { value: s.id, textContent: s.soalan.length ? `${s.tajuk} (${s.soalan.length} soalan)` : s.tajuk }))); pilihTopik.value = P.setId;
-    const suis = (k, ops) => { const d = h('div', { className: 'suis' }); const l = () => d.replaceChildren(...ops.map(([v, t]) => h('button', { type: 'button', textContent: t, 'aria-pressed': String(P[k] === v), onclick: () => { P[k] = v; l(); segar(); } }))); l(); return d; };
-    const nota = h('p', { className: 'nota' }), modKotak = h('div', { className: 'medan' }, 'Cara menjawab', suis('mod', [['pilih', 'Pilih jawapan'], ['taip', 'Taip jawapan'], ['lisan', 'Sebut jawapan']]), nota);
+    const pilihTopik = h('select', { onchange: e => { P.setId = e.target.value; segar(); } }, semua.map(s => h('option', { value: s.id, textContent: s.soalan.length ? `${s.tajuk} (${t('bilSoalan', s.soalan.length)})` : tajukTopik(s) }))); pilihTopik.value = P.setId;
+    const suis = (k, ops) => { const d = h('div', { className: 'suis' }); const l = () => d.replaceChildren(...ops.map(([v, n]) => h('button', { type: 'button', textContent: n, 'aria-pressed': String(P[k] === v), onclick: () => { P[k] = v; l(); segar(); } }))); l(); return d; };
+    const nota = h('p', { className: 'nota' }), modKotak = h('div', { className: 'medan' }, t('cara'), suis('mod', ['pilih', 'taip', 'lisan'].map(k => [k, t(k)])), nota);
     const pemain = h('div', { className: 'senarai-pemain' });
     function segar() {
       modKotak.hidden = P.setId === 'lisan';
-      nota.textContent = { pilih: 'Jawapan disemak secara automatik.', taip: 'Jawapan disemak secara automatik. Baris dan hamzah tidak dikira.', lisan: 'Kad diflip untuk menunjukkan jawapan, kemudian cikgu tanda betul atau salah.' }[P.mod];
-      pemain.replaceChildren(...Array.from({ length: P.bil }, (_, i) => h('label', { className: 'baris-pemain', style: `--w:${PASUKAN[i]}` }, h('i'), h('input', { value: P.nama[i] || '', maxLength: 40, placeholder: P.bil === 1 ? 'Nama pelajar atau kelas' : `Kumpulan ${i + 1}`, 'aria-label': `Nama ${i + 1}`, dir: 'auto', oninput: e => { P.nama[i] = e.target.value; } }))));
+      nota.textContent = t({ pilih: 'nPilih', taip: 'nTaip', lisan: 'nLisan' }[P.mod]);
+      pemain.replaceChildren(...Array.from({ length: P.bil }, (_, i) => h('label', { className: 'baris-pemain', style: `--w:${PASUKAN[i]}` }, h('i'), h('input', { value: P.nama[i] || '', maxLength: 40, placeholder: P.bil === 1 ? t('namaSatu') : t('kumpulan', i + 1), 'aria-label': t('namaKe', i + 1), dir: 'auto', oninput: e => { P.nama[i] = e.target.value; } }))));
     }
     const lama = baca('fb-main', null);
     app.replaceChildren(h('main', { className: 'mula' },
-      h('div', { className: 'mula-tajuk' }, h('div', { className: 'kipas', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map(i => h('i', { style: `--i:${i};--w:${WARNA[i]}` }, guna(i === 2 ? 'bintang' : 'peti')))), h('h1', { textContent: 'Flipcard Bingo' }), h('p', { textContent: 'Flip kad, jawab soalan, lengkapkan garisan!' })),
-      h('form', { className: 'panel borang', onsubmit: e => { e.preventDefault(); simpan('fb-pilihan', P); mulaBaru(); } },
-        lama && !lama.tamat && h('button', { type: 'button', className: 'btn sambung', textContent: 'Sambung permainan tadi', onclick: () => { G = lama; papan(); } }),
-        h('label', { className: 'medan' }, 'Topik', pilihTopik),
-        h('div', { className: 'dua' }, h('div', { className: 'medan' }, 'Papan', suis('n', [[3, '3 × 3'], [4, '4 × 4'], [5, '5 × 5']])), h('label', { className: 'medan' }, 'Kelas', h('input', { value: P.kelas, maxLength: 40, placeholder: 'Pilihan', oninput: e => { P.kelas = e.target.value; } }))),
-        modKotak, h('div', { className: 'medan' }, 'Bilangan pemain atau kumpulan', suis('bil', [1, 2, 3, 4, 5, 6].map(i => [i, String(i)]))), pemain,
-        h('div', { className: 'kaki' }, h('a', { className: 'btn', href: 'guru.html', textContent: 'Panel guru' }), h('button', { className: 'btn emas', textContent: 'Mula bermain' })))));
+      h('div', { className: 'mula-tajuk' }, h('div', { className: 'kipas', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map(i => h('i', { style: `--i:${i};--w:${WARNA[i]}` }, guna(i === 2 ? 'bintang' : 'peti')))), h('h1', { textContent: t('nama') }), h('p', { textContent: t('slogan') })),
+      h('form', { className: 'panel borang', onsubmit: e => { e.preventDefault(); simpan('fb-pilihan', P); mulaBaru(); } }, Bahasa.suis(() => { simpan('fb-pilihan', P); persediaan(); }),
+        lama && !lama.tamat && h('button', { type: 'button', className: 'btn sambung', textContent: t('sambung'), onclick: () => { G = lama; papan(); } }),
+        h('label', { className: 'medan' }, t('topik'), pilihTopik),
+        h('div', { className: 'dua' }, h('div', { className: 'medan' }, t('papan'), suis('n', [3, 4, 5].map(n => [n, angka(`${n} × ${n}`)]))), h('label', { className: 'medan' }, t('kelas'), h('input', { value: P.kelas, maxLength: 40, placeholder: t('pilihan'), oninput: e => { P.kelas = e.target.value; } }))),
+        modKotak, h('div', { className: 'medan' }, t('bilPemain'), suis('bil', [1, 2, 3, 4, 5, 6].map(i => [i, angka(i)]))), pemain,
+        h('div', { className: 'kaki' }, h('a', { className: 'btn', href: 'guru.html', textContent: t('guru') }), h('button', { className: 'btn emas', textContent: t('mula') })))));
     segar();
   }
   function mulaBaru() {
     const s = [...sets, LISAN].find(x => x.id === P.setId);
-    G = { set: { ...s, rtl: arah(s.tajuk) === 'rtl' || arah(s.soalan[0]?.q || '') === 'rtl' }, n: P.n, kelas: P.kelas.trim(), mod: s.soalan.length ? P.mod : 'lisan', pemain: Array.from({ length: P.bil }, (_, i) => ({ nama: (P.nama[i] || '').trim() || (P.bil === 1 ? 'Kelas' : `Kumpulan ${i + 1}`), w: PASUKAN[i] })) };
+    G = { set: { ...s, rtl: arah(s.tajuk) === 'rtl' || arah(s.soalan[0]?.q || '') === 'rtl' }, n: P.n, kelas: P.kelas.trim(), mod: s.soalan.length ? P.mod : 'lisan', pemain: Array.from({ length: P.bil }, (_, i) => ({ nama: (P.nama[i] || '').trim() || (P.bil === 1 ? t('kelas') : t('kumpulan', i + 1)), w: PASUKAN[i] })) };
     // Nama yang sama akan menggabungkan rekod, jadi bezakan
     const ada = {}; G.pemain.forEach(p => { const k = p.nama; if (ada[k]) p.nama += ` (${ada[k] + 1})`; ada[k] = (ada[k] || 0) + 1; });
     susun(); kosongkan(); papan();
@@ -63,26 +63,26 @@
   // ---------- Papan ----------
   let grid, sisiSkor, jumlah;
   function papan() {
-    const suara = h('button', { className: 'btn', onclick: () => { Bunyi.hidup = !Bunyi.hidup; simpan('fb-bunyi', Bunyi.hidup); labelBunyi(); } }), labelBunyi = () => { suara.textContent = Bunyi.hidup ? '🔊 Bunyi: hidup' : '🔇 Bunyi: mati'; }; labelBunyi();
+    const suara = h('button', { className: 'btn', onclick: () => { Bunyi.hidup = !Bunyi.hidup; simpan('fb-bunyi', Bunyi.hidup); labelBunyi(); } }), labelBunyi = () => { suara.textContent = t(Bunyi.hidup ? 'bunyiOn' : 'bunyiOff'); }; labelBunyi();
     grid = h('div', { className: `grid n${G.n}`, dir: G.set.rtl ? 'rtl' : 'ltr', style: `--n:${G.n}` }); sisiSkor = h('ol', { className: 'skor' }); jumlah = h('b');
     const ulang = (susunBaru) => () => {
-      if (sibuk || kad) return; if (G.log.length && !G.tamat && !confirm(susunBaru ? 'Susun semula semua kad dan mula dari awal?' : 'Mula dari awal dengan susunan kad yang sama?')) return;
+      if (sibuk || kad) return; if (G.log.length && !G.tamat && !confirm(t(susunBaru ? 'tSusun' : 'tUlang'))) return;
       rekod(); if (susunBaru) susun(); kosongkan(); Pemasa.reset(); $('konfeti').replaceChildren(); $('toast').replaceChildren(); lukis(true);
     };
     app.replaceChildren(h('main', { className: 'main' },
-      h('header', { className: 'atas' }, h('h1', { textContent: 'Flipcard Bingo' }), teks('p', G.set.tajuk), h('button', { className: 'btn', textContent: 'Tamat', onclick: () => { if (sibuk || kad) return; if (!G.log.length) persediaan(); else if (confirm('Tamatkan permainan dan lihat keputusan?')) tamat(); } })),
-      h('section', { className: 'pentas', id: 'pentas', 'aria-label': 'Papan Bingo' }, grid),
-      h('aside', { className: 'sisi' }, h('section', { className: 'panel' }, h('h2', {}, 'Jumlah Bingo: ', jumlah), sisiSkor), Pemasa.el(),
-        h('details', { className: 'panel cara' }, h('summary', { textContent: 'Cara bermain' }), h('ol', {}, ['Pilih satu kad. Kad akan terbuka dan menunjukkan soalan.', 'Jawab soalan. Jika betul, kad kekal terbuka.', 'Jika salah, kad tertutup semula dan boleh dicuba lagi.', G.pemain.length > 1 ? `BINGO jika ${G.n} kad sebaris dijawab betul oleh pemain atau kumpulan yang sama. Halang garisan lawan!` : `${G.n} kad terbuka sebaris ialah BINGO! Teruskan untuk garisan lain.`, 'Setiap jawapan betul 10 mata, setiap Bingo 50 mata.'].map(t => h('li', { textContent: t })))),
-        h('div', { className: 'kawalan' }, suara, h('button', { className: 'btn', textContent: '🔀 Susun semula', onclick: ulang(true) }), h('button', { className: 'btn', textContent: '🔄 Main semula', onclick: ulang(false) })))));
+      h('header', { className: 'atas' }, h('h1', { textContent: t('nama') }), teks('p', tajukTopik(G.set)), Bahasa.suis(papan), h('button', { className: 'btn', textContent: t('tamat'), onclick: () => { if (sibuk || kad) return; if (!G.log.length) persediaan(); else if (confirm(t('tTamat'))) tamat(); } })),
+      h('section', { className: 'pentas', id: 'pentas', 'aria-label': t('aPapan') }, grid),
+      h('aside', { className: 'sisi' }, h('section', { className: 'panel' }, h('h2', {}, t('jumlah'), jumlah), sisiSkor), Pemasa.el(),
+        h('details', { className: 'panel cara' }, h('summary', { textContent: t('caraMain') }), h('ol', {}, [t('c1'), t('c2'), t('c3'), t(G.pemain.length > 1 ? 'c4' : 'c4s', G.n), t('c5', 0, 10, 50)].map(x => h('li', { textContent: x })))),
+        h('div', { className: 'kawalan' }, suara, h('button', { className: 'btn', textContent: t('susun'), onclick: ulang(true) }), h('button', { className: 'btn', textContent: t('ulang'), onclick: ulang(false) })))));
     lukis(true); scrollTo(0, 0);
   }
   const haiwan = i => { const H = HAIWAN[G.n]; return H[i % H.length]; };
   function selEl(s, i, masuk) {
     const p = G.pemain[s.buka];
-    if (s.bebas) return h('div', { className: 'sel bebas', role: 'img', 'aria-label': 'Petak bintang percuma' }, guna('bintang'));
-    if (p) return h('div', { className: 'sel buka', style: `--w:${p.w}`, 'aria-label': `Kad ${s.no}, dibuka oleh ${p.nama}`, role: 'img' }, ...mukaBuka(s, i));
-    return h('button', { className: 'sel tutup' + (masuk ? ' masuk' : ''), style: `--w:${WARNA[i % 12]};--i:${i}`, 'aria-label': `Buka kad baris ${(i / G.n | 0) + 1}, lajur ${i % G.n + 1}`, onclick: () => bukaKad(i) }, guna('peti'));
+    if (s.bebas) return h('div', { className: 'sel bebas', role: 'img', 'aria-label': t('aBintang') }, guna('bintang'));
+    if (p) return h('div', { className: 'sel buka', style: `--w:${p.w}`, 'aria-label': t('aBuka', s.no, p.nama), role: 'img' }, ...mukaBuka(s, i));
+    return h('button', { className: 'sel tutup' + (masuk ? ' masuk' : ''), style: `--w:${WARNA[i % 12]};--i:${i}`, 'aria-label': t('aKad', (i / G.n | 0) + 1, i % G.n + 1), onclick: () => bukaKad(i) }, guna('peti'));
   }
   const mukaBuka = (s, i) => [h('b', { textContent: digit(s.no) }), h('span', { textContent: haiwan(i) }), h('i')];
   function lukis(masuk) {
@@ -90,8 +90,8 @@
     grid.replaceChildren(...G.sel.map((s, i) => { const e = selEl(s, i, masuk); e.classList.toggle('garis', g.has(i)); return e; })); lukisSkor();
   }
   function lukisSkor() {
-    jumlah.textContent = G.garis.length;
-    sisiSkor.replaceChildren(...G.pemain.map((p, i) => h('li', { className: i === G.giliran && !G.tamat ? 'kini' : '', style: `--w:${p.w}`, 'aria-current': i === G.giliran ? 'true' : null }, h('i'), h('span', { textContent: p.nama, dir: 'auto' }), h('small', { textContent: `${p.bingo} bingo` }), h('b', { textContent: p.mata }))));
+    jumlah.textContent = angka(G.garis.length);
+    sisiSkor.replaceChildren(...G.pemain.map((p, i) => h('li', { className: i === G.giliran && !G.tamat ? 'kini' : '', style: `--w:${p.w}`, 'aria-current': i === G.giliran ? 'true' : null }, h('i'), h('span', { textContent: p.nama, dir: 'auto' }), h('small', { textContent: t('bingo', p.bingo) }), h('b', { textContent: angka(p.mata) }))));
   }
   const garisan = () => { const n = G.n, r = [...Array(n).keys()], L = {}; r.forEach(a => { L['m' + a] = r.map(b => a * n + b); L['t' + a] = r.map(b => b * n + a); }); L.d1 = r.map(a => a * n + a); L.d2 = r.map(a => a * n + n - 1 - a); return L; };
 
@@ -147,40 +147,40 @@
   }
   function kepalaKad(s, i, tutup) {
     const p = G.pemain[G.giliran];
-    return h('div', { className: 'k-atas' }, h('b', { className: 'k-no', textContent: digit(s.no) }), h('span', { className: 'k-haiwan', textContent: haiwan(i), 'aria-hidden': 'true' }), h('span', { className: 'k-nama', style: `--w:${p.w}`, textContent: p.nama, dir: 'auto' }), tutup && h('button', { className: 'tutup-x', 'aria-label': 'Tutup kad tanpa menjawab', textContent: '✕', onclick: () => batal() }));
+    return h('div', { className: 'k-atas' }, h('b', { className: 'k-no', textContent: digit(s.no) }), h('span', { className: 'k-haiwan', textContent: haiwan(i), 'aria-hidden': 'true' }), h('span', { className: 'k-nama', style: `--w:${p.w}`, textContent: p.nama, dir: 'auto' }), tutup && h('button', { className: 'tutup-x', 'aria-label': t('aTutupKad'), textContent: '✕', onclick: () => batal() }));
   }
   const teksBesar = (s, k = '') => { const e = teks('p', s, 'q-teks ' + k + (s.length > 90 ? ' panjang' : '')); e.tabIndex = -1; return e; };
   function mukaSoalan(K, s, S) {
     const bawah = h('div', { className: 'k-bawah' }); let tengah;
     if (!S) {
-      const t = h('textarea', { placeholder: 'Taip soalan di sini, atau sebut sahaja…', maxLength: 500, dir: 'auto', 'aria-label': 'Soalan cikgu' }); tengah = h('div', { className: 'k-tengah' }, t);
-      const nilai = b => () => hasil(K, b, b ? 'Betul (ditanda cikgu)' : 'Salah (ditanda cikgu)', t.value.trim() || 'Soalan lisan', '–');
-      bawah.append(h('button', { className: 'btn salah', textContent: '✗ Salah', onclick: nilai(false) }), h('button', { className: 'btn betul', textContent: '✓ Betul', onclick: nilai(true) }));
+      const ta = h('textarea', { placeholder: t('taipSoalan'), maxLength: 500, dir: 'auto', 'aria-label': t('soalanCikgu') }); tengah = h('div', { className: 'k-tengah' }, ta);
+      const nilai = b => () => hasil(K, b, Bahasa.asal(b ? 'dBetul' : 'dSalah'), ta.value.trim() || Bahasa.asal('dLisan'), '–');
+      bawah.append(h('button', { className: 'btn salah', textContent: t('salah'), onclick: nilai(false) }), h('button', { className: 'btn betul', textContent: t('betul'), onclick: nilai(true) }));
     } else {
       tengah = h('div', { className: 'k-tengah' }, teksBesar(S.q)); const jwb = S.a[S.betul];
-      if (G.mod === 'lisan') bawah.append(h('button', { className: 'btn emas besar', textContent: G.set.rtl ? 'الإجابة · Semak jawapan' : 'Semak jawapan', onclick: async () => { if (sibuk) return; sibuk = true; await pusing(K, mukaTanda(K, s, S, jwb), PENUH); sibuk = false; } }));
+      if (G.mod === 'lisan') bawah.append(h('button', { className: 'btn emas besar', textContent: t('semak'), onclick: async () => { if (sibuk) return; sibuk = true; await pusing(K, mukaTanda(K, s, S, jwb), PENUH); sibuk = false; } }));
       else if (G.mod === 'taip') {
-        const inp = h('input', { dir: 'auto', autocomplete: 'off', maxLength: 300, placeholder: 'Taip jawapan', 'aria-label': 'Jawapan', required: true });
-        bawah.append(h('form', { className: 'k-taip', onsubmit: e => { e.preventDefault(); if (inp.value.trim()) hasil(K, norm(inp.value) === norm(jwb), inp.value.trim(), S.q, jwb, true); } }, inp, h('button', { className: 'btn emas', textContent: 'Semak' })));
+        const inp = h('input', { dir: 'auto', autocomplete: 'off', maxLength: 300, placeholder: t('taip'), 'aria-label': t('jawapan'), required: true });
+        bawah.append(h('form', { className: 'k-taip', onsubmit: e => { e.preventDefault(); if (inp.value.trim()) hasil(K, norm(inp.value) === norm(jwb), inp.value.trim(), S.q, jwb, true); } }, inp, h('button', { className: 'btn emas', textContent: t('semakPendek') })));
       } else {
-        const L = pilihan(S); bawah.className += ' k-pilihan' + (L.some(t => t.length > 34) ? ' satu' : '');
-        bawah.append(...L.map(t => h('button', { className: 'jawab', dir: arah(t), textContent: t, onclick: async e => {
-          if (sibuk) return; sibuk = true; const b = t === jwb; e.currentTarget.classList.add(b ? 'betul' : 'salah'); await tunggu(450); sibuk = false; hasil(K, b, t, S.q, jwb);
+        const L = pilihan(S); bawah.className += ' k-pilihan' + (L.some(x => x.length > 34) ? ' satu' : '');
+        bawah.append(...L.map(x => h('button', { className: 'jawab', dir: arah(x), textContent: x, onclick: async e => {
+          if (sibuk) return; sibuk = true; const b = x === jwb; e.currentTarget.classList.add(b ? 'betul' : 'salah'); await tunggu(450); sibuk = false; hasil(K, b, x, S.q, jwb);
         } })));
       }
     }
     return [kepalaKad(s, K.i, true), tengah, bawah];
   }
   function mukaTanda(K, s, S, jwb) {
-    const nilai = b => () => { if (sibuk) return; simpul(K, b, b ? 'Betul (ditanda cikgu)' : 'Salah (ditanda cikgu)', S.q, jwb); };
-    return [kepalaKad(s, K.i), h('div', { className: 'k-tengah' }, teks('p', S.q, 'q-kecil'), teksBesar(jwb, 'jwb')), h('div', { className: 'k-bawah' }, h('button', { className: 'btn salah', textContent: '✗ Jawapan salah', onclick: nilai(false) }), h('button', { className: 'btn betul', textContent: '✓ Jawapan betul', onclick: nilai(true) }))];
+    const nilai = b => () => { if (sibuk) return; simpul(K, b, Bahasa.asal(b ? 'dBetul' : 'dSalah'), S.q, jwb); };
+    return [kepalaKad(s, K.i), h('div', { className: 'k-tengah' }, teks('p', S.q, 'q-kecil'), teksBesar(jwb, 'jwb')), h('div', { className: 'k-bawah' }, h('button', { className: 'btn salah', textContent: t('jSalah'), onclick: nilai(false) }), h('button', { className: 'btn betul', textContent: t('jBetul'), onclick: nilai(true) }))];
   }
   // Kad diflip sekali lagi untuk menunjukkan keputusan semakan
   async function hasil(K, betul, dijawab, soalan, jwb, taip) {
     if (sibuk) return; if (jwb === '–') return simpul(K, betul, dijawab, soalan, jwb);
     sibuk = true; const terus = b => () => { if (!sibuk) simpul(K, b, dijawab, soalan, jwb); }, s = G.sel[K.i];
-    const btn = h('button', { className: 'btn emas besar', textContent: 'Teruskan', onclick: terus(betul) });
-    const p = pusing(K, [kepalaKad(s, K.i), h('div', { className: 'k-tengah ' + (betul ? 'ya' : 'tidak') }, h('p', { className: 'keputusan', textContent: betul ? '✓ ' + PUJIAN[Math.random() * 4 | 0] : '✗ Belum tepat' }), teks('p', soalan, 'q-kecil'), teksBesar(jwb, 'jwb'), !betul && h('p', { className: 'dijawab' }, 'Dijawab: ', h('bdi', { textContent: dijawab }))), h('div', { className: 'k-bawah' }, taip && !betul && h('button', { className: 'btn', textContent: 'Kira sebagai betul', onclick: terus(true) }), btn)], PENUH);
+    const btn = h('button', { className: 'btn emas besar', textContent: t('teruskan'), onclick: terus(betul) });
+    const p = pusing(K, [kepalaKad(s, K.i), h('div', { className: 'k-tengah ' + (betul ? 'ya' : 'tidak') }, h('p', { className: 'keputusan', textContent: betul ? '✓ ' + t('p' + (Math.random() * 4 | 0)) : t('belum') }), teks('p', soalan, 'q-kecil'), teksBesar(jwb, 'jwb'), !betul && h('p', { className: 'dijawab' }, t('dijawab'), h('bdi', { textContent: dijawab }))), h('div', { className: 'k-bawah' }, taip && !betul && h('button', { className: 'btn', textContent: t('kiraBetul'), onclick: terus(true) }), btn)], PENUH);
     setTimeout(() => betul ? Bunyi.betul() : Bunyi.salah(), kurangGerak ? 0 : 520); await p; sibuk = false; btn.focus({ preventScroll: true });
   }
   async function kembali(K, muka) { sibuk = true; await pusing(K, muka, padaSel(K)); K.tirai.remove(); kad = null; lukis(); grid.children[K.i].focus?.({ preventScroll: true }); sibuk = false; }
@@ -211,7 +211,7 @@
     Bunyi.bingo(); konfeti(70); clearTimeout(tToast);
     baru.forEach(k => garisan()[k].forEach((x, n) => { const e = grid.children[x]; e.style.setProperty('--n', n); e.classList.add('baru'); setTimeout(() => e.classList.remove('baru'), 2200); }));
     const tutup = () => $('toast').replaceChildren(); tToast = setTimeout(tutup, 2300);
-    $('toast').replaceChildren(h('div', { className: 'bingo', style: `--w:${p.w}` }, h('strong', { textContent: baru.length > 1 ? `${baru.length}× BINGO!` : 'BINGO!' }), h('span', {}, 'Tahniah, ', h('bdi', { textContent: p.nama }), '!'), h('button', { textContent: '✕', 'aria-label': 'Tutup', onclick: tutup })));
+    $('toast').replaceChildren(h('div', { className: 'bingo', style: `--w:${p.w}` }, h('strong', { textContent: baru.length > 1 ? `${angka(baru.length)}× ${t('BINGO')}` : t('BINGO') }), h('span', {}, t('tahniah'), h('bdi', { textContent: p.nama }), '!'), h('button', { textContent: '✕', 'aria-label': t('tutup'), onclick: tutup })));
   }
   function konfeti(n) {
     if (kurangGerak) return; const k = $('konfeti');
@@ -226,30 +226,30 @@
     jaga(); return true;
   }
   function tamat() {
-    G.tamat = true; rekod(); jaga(); Pemasa.henti(); Bunyi.bingo(); konfeti(110);
+    G.tamat = true; $('toast').replaceChildren(); rekod(); jaga(); Pemasa.henti(); Bunyi.bingo(); konfeti(110);
     const L = [...G.pemain].sort((a, b) => b.mata - a.mata), seri = L.length > 1 && L[0].mata === L[1].mata;
-    const st = h('p', { className: 'nota', role: 'status', textContent: TT.sedia ? 'Menyimpan jawapan…' : 'Database belum disambung. Jawapan disimpan dalam peranti ini dahulu.' });
-    if (TT.sedia) TT.hantar().then(ok => { st.textContent = ok ? 'Jawapan disimpan dalam database.' : 'Belum dapat menghubungi database. Jawapan selamat dalam peranti ini dan akan dihantar kemudian.'; });
+    const st = h('p', { className: 'nota', role: 'status', textContent: t(TT.sedia ? 'simpan' : 'tiadaDb') });
+    if (TT.sedia) TT.hantar().then(ok => { st.textContent = t(ok ? 'simpanOk' : 'simpanGagal'); });
     app.replaceChildren(h('main', { className: 'mula akhir' }, h('div', { className: 'panel borang' },
-      h('h1', {}, L.length === 1 ? 'Permainan selesai!' : seri ? 'Seri!' : [h('bdi', { textContent: L[0].nama }), ' menang!']), h('p', { className: 'ringkas', textContent: `Jumlah Bingo: ${G.garis.length}` }),
-      h('ol', { className: 'skor' }, L.map(p => h('li', { style: `--w:${p.w}` }, h('i'), h('span', { textContent: p.nama, dir: 'auto' }), h('small', { textContent: `${p.bingo} bingo` }), h('b', { textContent: p.mata })))), st,
-      h('h2', { textContent: 'Semak jawapan' }),
-      h('div', { className: 'semakan' }, L.map(p => { const j = G.log.filter(x => x.pemain === p.nama); return h('details', { open: L.length === 1 }, h('summary', {}, h('b', { textContent: p.nama, dir: 'auto' }), h('span', { textContent: `${j.filter(x => x.betul).length} betul, ${j.filter(x => !x.betul).length} salah` })), h('ul', {}, j.map(x => h('li', {}, teks('p', x.soalan), h('p', { className: x.betul ? 'ya' : 'tidak' }, x.betul ? '✓ ' : '✗ ', h('bdi', { textContent: x.pilihan })), !x.betul && x.jawapanBetul !== '–' && h('p', {}, 'Jawapan: ', h('bdi', { textContent: x.jawapanBetul })))))); })),
-      h('div', { className: 'kaki' }, h('button', { className: 'btn', textContent: 'Tukar topik', onclick: persediaan }), h('button', { className: 'btn emas', textContent: 'Main lagi', onclick: () => { susun(); kosongkan(); papan(); } })))));
+      h('h1', {}, L.length === 1 ? t('selesai') : seri ? t('seri') : [h('bdi', { textContent: L[0].nama }), t('menang')]), h('p', { className: 'ringkas', textContent: t('jumlah') + angka(G.garis.length) }),
+      h('ol', { className: 'skor' }, L.map(p => h('li', { style: `--w:${p.w}` }, h('i'), h('span', { textContent: p.nama, dir: 'auto' }), h('small', { textContent: t('bingo', p.bingo) }), h('b', { textContent: angka(p.mata) })))), st,
+      h('h2', { textContent: t('semakSemua') }),
+      h('div', { className: 'semakan' }, L.map(p => { const j = G.log.filter(x => x.pemain === p.nama); return h('details', { open: L.length === 1 }, h('summary', {}, h('b', { textContent: p.nama, dir: 'auto' }), h('span', { textContent: t('kiraan', j.filter(x => x.betul).length, j.filter(x => !x.betul).length) })), h('ul', {}, j.map(x => h('li', {}, teks('p', Bahasa.papar(x.soalan)), h('p', { className: x.betul ? 'ya' : 'tidak' }, x.betul ? '✓ ' : '✗ ', h('bdi', { textContent: Bahasa.papar(x.pilihan) })), !x.betul && x.jawapanBetul !== '–' && h('p', {}, t('jwbIalah'), h('bdi', { textContent: x.jawapanBetul })))))); })),
+      h('div', { className: 'kaki' }, h('button', { className: 'btn', textContent: t('tukar'), onclick: persediaan }), h('button', { className: 'btn emas', textContent: t('lagi'), onclick: () => { Pemasa.reset(); susun(); kosongkan(); papan(); } })))));
   }
 
   // ---------- Pemasa pilihan ----------
   const Pemasa = (() => {
-    let pilih = 60, baki = 60, akhir = 0, t = 0, jam, mula, mesej;
-    const papar = () => { if (!jam) return; jam.textContent = `${String(baki / 60 | 0).padStart(2, '0')}:${String(baki % 60).padStart(2, '0')}`; jam.classList.toggle('akhir', baki <= 10); mula.textContent = t ? '⏸ Jeda' : '▶ Mula'; };
-    const henti = () => { clearInterval(t); t = 0; papar(); };
+    let pilih = 60, baki = 60, akhir = 0, jalan = 0, jam, mula, mesej;
+    const papar = () => { if (!jam) return; jam.textContent = angka(`${String(baki / 60 | 0).padStart(2, '0')}:${String(baki % 60).padStart(2, '0')}`); jam.classList.toggle('akhir', baki <= 10); mula.textContent = t(jalan ? 'jeda' : 'pMula'); };
+    const henti = () => { clearInterval(jalan); jalan = 0; papar(); };
     const reset = () => { henti(); baki = pilih; if (mesej) mesej.textContent = ''; papar(); };
-    function detik() { const b = Math.max(0, Math.ceil((akhir - Date.now()) / 1000)); if (b === baki) return; baki = b; if (b === 0) { henti(); Bunyi.ding(); mesej.textContent = '⏰ Masa tamat!'; } else if (b <= 10) Bunyi.tik(); papar(); }
-    function togol() { if (t) return henti(); if (!baki) baki = pilih; mesej.textContent = ''; akhir = Date.now() + baki * 1000; t = setInterval(detik, 200); Bunyi.mula(); papar(); }
+    function detik() { const b = Math.max(0, Math.ceil((akhir - Date.now()) / 1000)); if (b === baki) return; baki = b; if (b === 0) { henti(); Bunyi.ding(); mesej.textContent = t('masaTamat'); } else if (b <= 10) Bunyi.tik(); papar(); }
+    function togol() { if (jalan) return henti(); if (!baki) baki = pilih; mesej.textContent = ''; akhir = Date.now() + baki * 1000; jalan = setInterval(detik, 200); Bunyi.mula(); papar(); }
     return { henti, reset, el() {
       jam = h('div', { className: 'jam', role: 'timer' }); mula = h('button', { className: 'btn emas', onclick: togol }); mesej = h('p', { className: 'masa-tamat', role: 'status' });
-      const s = h('select', { 'aria-label': 'Tempoh pemasa', onchange: e => { pilih = +e.target.value; reset(); } }, [[30, '30 saat'], [60, '1 minit'], [120, '2 minit'], [180, '3 minit'], [300, '5 minit']].map(([v, n]) => h('option', { value: v, textContent: n }))); s.value = pilih; reset();
-      return h('section', { className: 'panel pemasa' }, h('h2', { textContent: 'Pemasa' }), s, jam, mesej, h('div', { className: 'dua-btn' }, mula, h('button', { className: 'btn', textContent: '↻ Reset', onclick: reset })));
+      const s = h('select', { 'aria-label': t('tempoh'), onchange: e => { pilih = +e.target.value; reset(); } }, [30, 60, 120, 180, 300].map(v => [v, t('m' + v)]).map(([v, n]) => h('option', { value: v, textContent: n }))); s.value = pilih; papar();
+      return h('section', { className: 'panel pemasa' }, h('h2', { textContent: t('pemasa') }), s, jam, mesej, h('div', { className: 'dua-btn' }, mula, h('button', { className: 'btn', textContent: t('reset'), onclick: reset })));
     } };
   })();
 
