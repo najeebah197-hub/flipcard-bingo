@@ -73,7 +73,7 @@
       h('header', { className: 'atas' }, h('h1', { textContent: 'Flipcard Bingo' }), teks('p', G.set.tajuk), h('button', { className: 'btn', textContent: 'Tamat', onclick: () => { if (sibuk || kad) return; if (!G.log.length) persediaan(); else if (confirm('Tamatkan permainan dan lihat keputusan?')) tamat(); } })),
       h('section', { className: 'pentas', id: 'pentas', 'aria-label': 'Papan Bingo' }, grid),
       h('aside', { className: 'sisi' }, h('section', { className: 'panel' }, h('h2', {}, 'Jumlah Bingo: ', jumlah), sisiSkor), Pemasa.el(),
-        h('details', { className: 'panel cara' }, h('summary', { textContent: 'Cara bermain' }), h('ol', {}, ['Pilih satu kad. Kad akan terbuka dan menunjukkan soalan.', 'Jawab soalan. Jika betul, kad kekal terbuka.', 'Jika salah, kad tertutup semula dan boleh dicuba lagi.', `${G.n} kad terbuka sebaris ialah BINGO! Teruskan untuk garisan lain.`, 'Setiap jawapan betul 10 mata, setiap Bingo 50 mata.'].map(t => h('li', { textContent: t })))),
+        h('details', { className: 'panel cara' }, h('summary', { textContent: 'Cara bermain' }), h('ol', {}, ['Pilih satu kad. Kad akan terbuka dan menunjukkan soalan.', 'Jawab soalan. Jika betul, kad kekal terbuka.', 'Jika salah, kad tertutup semula dan boleh dicuba lagi.', G.pemain.length > 1 ? `BINGO jika ${G.n} kad sebaris dijawab betul oleh pemain atau kumpulan yang sama. Halang garisan lawan!` : `${G.n} kad terbuka sebaris ialah BINGO! Teruskan untuk garisan lain.`, 'Setiap jawapan betul 10 mata, setiap Bingo 50 mata.'].map(t => h('li', { textContent: t })))),
         h('div', { className: 'kawalan' }, suara, h('button', { className: 'btn', textContent: '🔀 Susun semula', onclick: ulang(true) }), h('button', { className: 'btn', textContent: '🔄 Main semula', onclick: ulang(false) })))));
     lukis(true); scrollTo(0, 0);
   }
@@ -192,7 +192,8 @@
     G.log.push({ pemain: p.nama, soalanId: G.set.soalan[s.q]?.id || '', soalan, pilihan: dijawab, jawapanBetul: jwb, betul, no: s.no });
     let baru = [];
     if (betul) {
-      s.buka = ke; p.mata += 10; const L = garisan(); baru = Object.keys(L).filter(k => !G.garis.includes(k) && L[k].every(x => G.sel[x].buka >= 0)); G.garis.push(...baru); p.bingo += baru.length; p.mata += baru.length * 50;
+      // Bingo hanya sah jika semua kad dalam garisan dibuka oleh pemain yang sama; petak bintang percuma untuk semua
+      s.buka = ke; p.mata += 10; const L = garisan(); baru = Object.keys(L).filter(k => !G.garis.includes(k) && L[k].every(x => G.sel[x].bebas || G.sel[x].buka === ke)); G.garis.push(...baru); p.bingo += baru.length; p.mata += baru.length * 50;
       if (jwb === '–') Bunyi.betul();
     } else {
       // Soalan bertukar tempat supaya jawapan yang baru dilihat tidak boleh terus diulang pada kad yang sama

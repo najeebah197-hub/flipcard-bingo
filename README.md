@@ -1,6 +1,6 @@
 # Flipcard Bingo
 
-Permainan Bingo untuk kelas. Pelajar memilih kad, kad diflip dalam 3D dan menunjukkan soalan. Jawapan betul membuka kad; kad terbuka sebaris ialah Bingo. Laman statik (GitHub Pages) dengan database Google Sheets melalui Apps Script.
+Permainan Bingo untuk kelas. Pelajar memilih kad, kad diflip dalam 3D dan menunjukkan soalan. Jawapan betul membuka kad; sebaris kad yang dibuka oleh pemain yang sama ialah Bingo. Laman statik (GitHub Pages) dengan database Google Sheets melalui Apps Script.
 
 - `index.html`: permainan (papan 3×3, 4×4 atau 5×5, 1 hingga 6 kumpulan)
 - `guru.html`: panel guru (semak jawapan pelajar, topik dan soalan, muat naik fail)
