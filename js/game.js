@@ -231,7 +231,7 @@
     const st = h('p', { className: 'nota', role: 'status', textContent: t(TT.sedia ? 'simpan' : 'tiadaDb') });
     if (TT.sedia) TT.hantar().then(ok => { st.textContent = t(ok ? 'simpanOk' : 'simpanGagal'); });
     app.replaceChildren(h('main', { className: 'mula akhir' }, h('div', { className: 'panel borang' },
-      h('h1', {}, L.length === 1 ? t('selesai') : seri ? t('seri') : [h('bdi', { textContent: L[0].nama }), t('menang')]), h('p', { className: 'ringkas', textContent: t('jumlah') + angka(G.garis.length) }),
+      h('h1', {}, L.length === 1 ? t('selesai') : seri ? t('seri') : (([a, b]) => [a, h('bdi', { textContent: L[0].nama }), b])(t('menang').split('|'))), h('p', { className: 'ringkas', textContent: t('jumlah') + angka(G.garis.length) }),
       h('ol', { className: 'skor' }, L.map(p => h('li', { style: `--w:${p.w}` }, h('i'), h('span', { textContent: p.nama, dir: 'auto' }), h('small', { textContent: t('bingo', p.bingo) }), h('b', { textContent: angka(p.mata) })))), st,
       h('h2', { textContent: t('semakSemua') }),
       h('div', { className: 'semakan' }, L.map(p => { const j = G.log.filter(x => x.pemain === p.nama); return h('details', { open: L.length === 1 }, h('summary', {}, h('b', { textContent: p.nama, dir: 'auto' }), h('span', { textContent: t('kiraan', j.filter(x => x.betul).length, j.filter(x => !x.betul).length) })), h('ul', {}, j.map(x => h('li', {}, teks('p', Bahasa.papar(x.soalan)), h('p', { className: x.betul ? 'ya' : 'tidak' }, x.betul ? '✓ ' : '✗ ', h('bdi', { textContent: Bahasa.papar(x.pilihan) })), !x.betul && x.jawapanBetul !== '–' && h('p', {}, t('jwbIalah'), h('bdi', { textContent: x.jawapanBetul })))))); })),
