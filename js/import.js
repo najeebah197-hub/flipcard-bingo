@@ -13,7 +13,7 @@
     if (i >= 0 && i < a.length) return i;
     return a.findIndex(x => x.toLowerCase() === s.toLowerCase());
   }
-  const TAJUK = { q: /^(soalan|question|السؤال)/i, betul: /^(betul|jawapan ?betul|correct|skema|الإجابة الصحيحة)/i, pilihan: /^(jawapan|pilihan|answer|option|[a-d]$|الجواب|الخيار)/i };
+  const TAJUK = { q: /^(soalan|question|السؤال)/i, betul: /^(betul|jawapan ?betul|correct|skema|(ال)?صحيح|(الإجابة|الجواب) الصحيح)/i, pilihan: /^(jawapan|pilihan|answer|option|[a-d]$|الجواب|الخيار)/i };
 
   function daripadaJadual(rows) {
     rows = rows.map(r => r.map(kemas)).filter(r => r.some(Boolean)); if (!rows.length) return [];

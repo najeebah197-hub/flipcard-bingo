@@ -42,7 +42,7 @@
   const pasang = () => { document.documentElement.lang = KOD[i]; document.documentElement.dir = i === 1 ? 'rtl' : 'ltr'; document.title = t('nama'); };
   window.Bahasa = {
     t, angka, KAMUS, asal: k => KAMUS[k][0], get arab() { return i === 1; },
-    papar: s => { const k = ['dBetul', 'dSalah', 'dLisan'].find(k => KAMUS[k][0] === s); return k ? t(k) : s; },
+    papar: s => { const k = ['dBetul', 'dSalah', 'dLisan', 'lisanTopik'].find(k => KAMUS[k][0] === s); return k ? t(k) : s; },
     suis: lepas => TT.h('div', { className: 'suis bahasa', role: 'group', 'aria-label': t('bahasa') }, [['BM', 'Bahasa Melayu'], ['ع', 'العربية'], ['EN', 'English']].map(([s, n], k) => TT.h('button', { type: 'button', textContent: s, title: n, 'aria-label': n, lang: KOD[k], 'aria-pressed': String(k === i), onclick: () => { if (k === i) return; i = k; TT.simpan('fb-bahasa', KOD[k]); pasang(); lepas(); } })))
   };
   pasang();

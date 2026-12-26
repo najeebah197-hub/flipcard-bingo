@@ -42,7 +42,7 @@ h1,h2,h3,p,ol,ul{margin:0}ol,ul{padding:0;list-style:none}h1,h2,h3{line-height:1
 .sambung{border-color:var(--biru)}
 
 .bahasa{justify-self:end;align-self:center}.bahasa button{min-width:46px;min-height:38px;flex:none;font-size:1rem}
-html[dir=rtl] .main-body{font-family:Tajawal,Baloo,system-ui,sans-serif}html[dir=rtl] .atas p,html[dir=rtl] .skor span{text-align:right}html[dir=rtl] .semakan summary span{float:left}
+html[dir=rtl] body{font-family:Tajawal,Baloo,system-ui,sans-serif}html[dir=rtl] .atas p,html[dir=rtl] .skor span{text-align:right}html[dir=rtl] .semakan summary span{float:left}
 html[dir=rtl] .mula-tajuk h1{line-height:1.25}html[dir=rtl] .cara{line-height:1.6}
 
 /* Papan */
@@ -141,10 +141,11 @@ html[dir=rtl] .mula-tajuk h1{line-height:1.25}html[dir=rtl] .cara{line-height:1.
 .kanan-bar{margin-inline-start:auto}
 .tatal{overflow-x:auto;background:var(--kad);border:1px solid var(--garis);border-radius:12px}
 table{border-collapse:collapse;width:100%}
-th,td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--garis);vertical-align:top}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--garis);vertical-align:top}
 tr:last-child td{border-bottom:0}
 th{font-size:.88rem;color:var(--lembut);white-space:nowrap}
-td.no,th.no{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+html[dir=rtl] :is(th,td),html[dir=rtl] .kad-topik h3{text-align:right}
+td.no,th.no{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kosong{padding:28px 16px;text-align:center;color:var(--lembut);background:var(--kad);border:1px dashed var(--garis);border-radius:12px}
 .topik{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .kad-topik{background:var(--kad);border:1px solid var(--garis);border-radius:12px;padding:14px;display:grid;gap:12px;align-content:space-between;min-width:0}
@@ -168,3 +169,4 @@ td.no,th.no{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 .log{max-width:420px;margin:8vh auto;display:grid;gap:14px}
 pre{margin:0;white-space:pre-wrap;background:var(--kad);border:1px solid var(--garis);border-radius:10px;padding:12px;font-family:inherit}
 @media(max-width:640px){.empat{grid-template-columns:1fr;padding:0}.bar .medan{flex:1 1 140px}.kad-atas{grid-template-columns:24px minmax(0,1fr)}.kad-atas>div{grid-column:2}}
+html[dir=rtl] :is(td.no,th.no){text-align:left}.kepala-guru .bahasa{background:#ffffff1a}.kepala-guru .bahasa button{color:#fff;min-height:32px}.kepala-guru .bahasa button[aria-pressed=true]{background:var(--emas);color:#1c1850}.kepala-guru .kaki{align-items:center}
